@@ -31,6 +31,21 @@ describe("orders routes", () => {
     await request(ctx.app).get("/orders?limit=101").set(USER).expect(400);
   });
 
+  it("reports daily totals for a date range", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const res = await request(ctx.app)
+      .get(`/orders/report?from=${today}&to=${today}`)
+      .set(USER)
+      .expect(200);
+    expect(res.body.data).toEqual([{ day: today, orders: 25, amountCents: 32500 }]);
+  });
+
+  it("rejects an invalid report range", async () => {
+    await request(ctx.app).get("/orders/report?from=yesterday&to=2026-12-01").set(USER).expect(400);
+    await request(ctx.app).get("/orders/report?from=2026-12-10&to=2026-12-01").set(USER).expect(400);
+    await request(ctx.app).get("/orders/report?from=2026-01-01&to=2026-12-01").set(USER).expect(400);
+  });
+
   it("gets an order by id", async () => {
     const res = await request(ctx.app).get("/orders/7").set(USER).expect(200);
     expect(res.body).toMatchObject({ id: 7, customer: "customer-7", amountCents: 700 });

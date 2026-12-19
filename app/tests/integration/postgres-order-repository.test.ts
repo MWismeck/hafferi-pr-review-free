@@ -41,6 +41,18 @@ describe("PostgresOrderRepository", () => {
     expect(items.map((order) => order.id)).toEqual([4, 5]);
   });
 
+  it("sums orders per day", async () => {
+    await repository.create({ customer: "a", amountCents: 100 });
+    await repository.create({ customer: "b", amountCents: 250 });
+    await pool.query("UPDATE orders SET created_at = '2026-11-30T23:00:00Z' WHERE id = 1");
+    await pool.query("UPDATE orders SET created_at = '2026-12-01T10:00:00Z' WHERE id = 2");
+    const totals = await repository.dailyTotals({
+      from: new Date("2026-12-01T00:00:00Z"),
+      to: new Date("2026-12-01T00:00:00Z"),
+    });
+    expect(totals).toEqual([{ day: "2026-12-01", orders: 1, amountCents: 250 }]);
+  });
+
   it("treats input as data, not SQL", async () => {
     const customer = "x'); DROP TABLE orders; --";
     const created = await repository.create({ customer, amountCents: 1 });

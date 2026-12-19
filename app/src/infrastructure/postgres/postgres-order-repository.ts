@@ -1,6 +1,7 @@
 import type pg from "pg";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
 import type { NewOrder, Order, OrderStatus } from "../../domain/order.js";
+import type { DailyTotal, DateRange } from "../../domain/report.js";
 
 interface OrderRow {
   id: number;
@@ -43,6 +44,24 @@ export class PostgresOrderRepository implements OrderRepository {
     );
     const row = result.rows[0];
     return row ? toOrder(row) : null;
+  }
+
+  async dailyTotals({ from, to }: DateRange): Promise<DailyTotal[]> {
+    const result = await this.pool.query<{ day: string; orders: number; amount_cents: string }>(
+      `SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
+              count(*)::int AS orders,
+              sum(amount_cents) AS amount_cents
+         FROM orders
+        WHERE created_at >= $1 AND created_at < $2::timestamptz + interval '1 day'
+        GROUP BY day
+        ORDER BY day`,
+      [from, to],
+    );
+    return result.rows.map((row) => ({
+      day: row.day,
+      orders: row.orders,
+      amountCents: Number(row.amount_cents),
+    }));
   }
 
   async create(order: NewOrder): Promise<Order> {
