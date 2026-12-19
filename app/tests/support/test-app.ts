@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "../../src/http/app.js";
+import type { AccessLogEntry } from "../../src/http/middleware/request-context.js";
 import { StaticTokenAuthenticator } from "../../src/infrastructure/auth/static-token-authenticator.js";
 import { LocalFileStorage } from "../../src/infrastructure/storage/local-file-storage.js";
 import { InMemoryOrderRepository } from "./in-memory-order-repository.js";
@@ -11,10 +12,12 @@ export const USER = { Authorization: "Bearer test-user" };
 
 export function createTestApp() {
   const orders = new InMemoryOrderRepository();
+  const accessLog: AccessLogEntry[] = [];
   const app = buildApp({
     orders,
     files: new LocalFileStorage(FILES_DIR),
     authenticator: StaticTokenAuthenticator.fromSpec("test-admin:admin,test-user:user"),
+    accessLogger: (entry) => accessLog.push(entry),
   });
-  return { app, orders };
+  return { app, orders, accessLog };
 }

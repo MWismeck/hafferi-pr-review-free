@@ -5,6 +5,11 @@ import type { FileStorage } from "../application/ports/file-storage.js";
 import type { OrderRepository } from "../application/ports/order-repository.js";
 import { authenticate } from "./middleware/authenticate.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import {
+  jsonAccessLogger,
+  requestContext,
+  type AccessLogger,
+} from "./middleware/request-context.js";
 import { filesRouter } from "./routes/files.js";
 import { ordersRouter } from "./routes/orders.js";
 
@@ -12,11 +17,18 @@ export interface AppDependencies {
   orders: OrderRepository;
   files: FileStorage;
   authenticator: Authenticator;
+  accessLogger?: AccessLogger;
 }
 
-export function buildApp({ orders, files, authenticator }: AppDependencies): Express {
+export function buildApp({
+  orders,
+  files,
+  authenticator,
+  accessLogger = jsonAccessLogger,
+}: AppDependencies): Express {
   const app = express();
   app.disable("x-powered-by");
+  app.use(requestContext(accessLogger));
   app.use(helmet());
   app.use(express.json({ limit: "100kb" }));
 
