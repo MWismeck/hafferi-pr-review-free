@@ -10,6 +10,13 @@ export class InMemoryOrderRepository implements OrderRepository {
     return { items: all.slice(offset, offset + limit), total: all.length };
   }
 
+  async listAfter(after: number, limit: number): Promise<Order[]> {
+    return [...this.orders.values()]
+      .filter((order) => order.id > after)
+      .sort((a, b) => a.id - b.id)
+      .slice(0, limit);
+  }
+
   async findById(id: number): Promise<Order | null> {
     return this.orders.get(id) ?? null;
   }

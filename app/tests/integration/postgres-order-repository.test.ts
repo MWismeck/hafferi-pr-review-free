@@ -41,6 +41,12 @@ describe("PostgresOrderRepository", () => {
     expect(items.map((order) => order.id)).toEqual([4, 5]);
   });
 
+  it("lists orders after a given id", async () => {
+    for (let i = 1; i <= 5; i++) await repository.create({ customer: `c${i}`, amountCents: i });
+    const items = await repository.listAfter(2, 2);
+    expect(items.map((order) => order.id)).toEqual([3, 4]);
+  });
+
   it("treats input as data, not SQL", async () => {
     const customer = "x'); DROP TABLE orders; --";
     const created = await repository.create({ customer, amountCents: 1 });
