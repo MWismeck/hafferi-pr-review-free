@@ -15,6 +15,12 @@ describe("files route", () => {
     expect(res.headers["content-disposition"]).toContain("report.txt");
   });
 
+  it("downloads a file from a nested folder", async () => {
+    const res = await request(app).get("/files/exports/2026-12/orders.csv").set(USER).expect(200);
+    expect(res.headers["content-type"]).toContain("text/csv");
+    expect(res.headers["content-disposition"]).toContain("orders.csv");
+  });
+
   it("returns 404 for a missing file", async () => {
     await request(app).get("/files/missing.txt").set(USER).expect(404);
   });

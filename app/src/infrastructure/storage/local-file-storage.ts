@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { FileStorage, StoredFile } from "../../application/ports/file-storage.js";
 
-const SAFE_NAME = /^[\w-]+(\.[\w-]+)*$/;
+const SAFE_SEGMENT = /^[\w.-]+$/;
 
 export class LocalFileStorage implements FileStorage {
   private readonly root: string;
@@ -11,20 +11,17 @@ export class LocalFileStorage implements FileStorage {
     this.root = path.resolve(root);
   }
 
-  async read(name: string): Promise<StoredFile | null> {
-    const filePath = this.resolve(name);
-    if (!filePath) return null;
+  async read(segments: readonly string[]): Promise<StoredFile | null> {
+    if (segments.length === 0 || !segments.every((segment) => SAFE_SEGMENT.test(segment))) {
+      return null;
+    }
+    const filePath = path.join(this.root, ...segments);
     try {
-      return { name, content: await readFile(filePath) };
+      return { name: path.basename(filePath), content: await readFile(filePath) };
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT" || code === "EISDIR") return null;
       throw error;
     }
-  }
-
-  private resolve(name: string): string | null {
-    if (!SAFE_NAME.test(name)) return null;
-    const filePath = path.resolve(this.root, name);
-    return path.dirname(filePath) === this.root ? filePath : null;
   }
 }

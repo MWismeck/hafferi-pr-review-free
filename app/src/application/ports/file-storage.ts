@@ -4,5 +4,5 @@ export interface StoredFile {
 }
 
 export interface FileStorage {
-  read(name: string): Promise<StoredFile | null>;
+  read(segments: readonly string[]): Promise<StoredFile | null>;
 }
