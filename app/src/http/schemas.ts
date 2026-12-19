@@ -1,8 +1,14 @@
 import { z } from "zod";
+import { ORDER_STATUSES } from "../domain/order.js";
 
 export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const listOrdersQuerySchema = pageQuerySchema.extend({
+  customer: z.string().trim().min(1).max(100).optional(),
+  status: z.enum(ORDER_STATUSES).optional(),
 });
 
 export const orderIdSchema = z.object({

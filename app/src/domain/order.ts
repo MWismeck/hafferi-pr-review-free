@@ -10,6 +10,11 @@ export interface Order {
   createdAt: Date;
 }
 
+export interface OrderFilter {
+  customer?: string;
+  status?: OrderStatus;
+}
+
 export interface NewOrder {
   customer: string;
   amountCents: number;

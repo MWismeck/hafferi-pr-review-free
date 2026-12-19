@@ -5,7 +5,7 @@ import { GetOrder } from "../../application/use-cases/get-order.js";
 import { ListOrders } from "../../application/use-cases/list-orders.js";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
 import { requireRole } from "../middleware/require-role.js";
-import { createOrderSchema, orderIdSchema, pageQuerySchema } from "../schemas.js";
+import { createOrderSchema, listOrdersQuerySchema, orderIdSchema } from "../schemas.js";
 
 export function ordersRouter(orders: OrderRepository): Router {
   const listOrders = new ListOrders(orders);
@@ -15,7 +15,8 @@ export function ordersRouter(orders: OrderRepository): Router {
   const router = Router();
 
   router.get("/", async (req, res) => {
-    const page = await listOrders.execute(pageQuerySchema.parse(req.query));
+    const { page: pageNumber, limit, customer, status } = listOrdersQuerySchema.parse(req.query);
+    const page = await listOrders.execute({ page: pageNumber, limit }, { customer, status });
     res.json({
       data: page.items,
       page: page.page,

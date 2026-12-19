@@ -41,6 +41,21 @@ describe("PostgresOrderRepository", () => {
     expect(items.map((order) => order.id)).toEqual([4, 5]);
   });
 
+  it("filters by customer and status", async () => {
+    await repository.create({ customer: "Maria Souza", amountCents: 1 });
+    await repository.create({ customer: "Joao Souza", amountCents: 2 });
+    await repository.create({ customer: "Ana Lima", amountCents: 3 });
+    await pool.query("UPDATE orders SET status = 'paid' WHERE customer = 'Joao Souza'");
+
+    const bySurname = await repository.list(0, 10, { customer: "souza" });
+    expect(bySurname.items.map((order) => order.customer)).toEqual(["Maria Souza", "Joao Souza"]);
+    expect(bySurname.total).toBe(2);
+
+    const paid = await repository.list(0, 10, { customer: "souza", status: "paid" });
+    expect(paid.items.map((order) => order.customer)).toEqual(["Joao Souza"]);
+    expect(paid.total).toBe(1);
+  });
+
   it("treats input as data, not SQL", async () => {
     const customer = "x'); DROP TABLE orders; --";
     const created = await repository.create({ customer, amountCents: 1 });
