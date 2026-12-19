@@ -1,5 +1,5 @@
 import type { OrderRepository } from "../../src/application/ports/order-repository.js";
-import type { NewOrder, Order } from "../../src/domain/order.js";
+import type { NewOrder, Order, OrderStatus } from "../../src/domain/order.js";
 
 export class InMemoryOrderRepository implements OrderRepository {
   private readonly orders = new Map<number, Order>();
@@ -18,6 +18,14 @@ export class InMemoryOrderRepository implements OrderRepository {
     const created: Order = { ...order, id: this.nextId++, status: "pending", createdAt: new Date() };
     this.orders.set(created.id, created);
     return created;
+  }
+
+  async updateStatus(id: number, from: OrderStatus, to: OrderStatus): Promise<Order | null> {
+    const order = this.orders.get(id);
+    if (!order || order.status !== from) return null;
+    const updated = { ...order, status: to };
+    this.orders.set(id, updated);
+    return updated;
   }
 
   async delete(id: number): Promise<boolean> {

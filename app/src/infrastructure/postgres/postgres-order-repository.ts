@@ -53,6 +53,15 @@ export class PostgresOrderRepository implements OrderRepository {
     return toOrder(result.rows[0] as OrderRow);
   }
 
+  async updateStatus(id: number, from: OrderStatus, to: OrderStatus): Promise<Order | null> {
+    const result = await this.pool.query<OrderRow>(
+      `UPDATE orders SET status = $3 WHERE id = $1 AND status = $2 RETURNING ${COLUMNS}`,
+      [id, from, to],
+    );
+    const row = result.rows[0];
+    return row ? toOrder(row) : null;
+  }
+
   async delete(id: number): Promise<boolean> {
     const result = await this.pool.query("DELETE FROM orders WHERE id = $1", [id]);
     return result.rowCount === 1;

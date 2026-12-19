@@ -47,6 +47,14 @@ describe("PostgresOrderRepository", () => {
     expect((await repository.findById(created.id))?.customer).toBe(customer);
   });
 
+  it("updates the status only from the expected status", async () => {
+    const created = await repository.create({ customer: "Ana", amountCents: 1 });
+    expect(await repository.updateStatus(created.id, "paid", "cancelled")).toBeNull();
+    const paid = await repository.updateStatus(created.id, "pending", "paid");
+    expect(paid?.status).toBe("paid");
+    expect((await repository.findById(created.id))?.status).toBe("paid");
+  });
+
   it("deletes an order", async () => {
     const created = await repository.create({ customer: "Ana", amountCents: 1 });
     expect(await repository.delete(created.id)).toBe(true);

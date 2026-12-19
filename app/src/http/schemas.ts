@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ORDER_STATUSES } from "../domain/order.js";
 
 export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -12,6 +13,10 @@ export const orderIdSchema = z.object({
 export const createOrderSchema = z.object({
   customer: z.string().trim().min(1).max(200),
   amountCents: z.number().int().positive().max(100_000_000),
+});
+
+export const updateStatusSchema = z.object({
+  status: z.enum(ORDER_STATUSES),
 });
 
 export const fileNameSchema = z.object({
