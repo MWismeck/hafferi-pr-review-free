@@ -70,6 +70,11 @@ describe("orders routes", () => {
     await request(ctx.app).get("/orders/3").set(USER).expect(200);
   });
 
+  it("lets an admin delete a paid order", async () => {
+    ctx.orders.setStatus(4, "paid");
+    await request(ctx.app).delete("/orders/4").set(ADMIN).expect(204);
+  });
+
   it("returns 404 when deleting a missing order", async () => {
     await request(ctx.app).delete("/orders/999").set(ADMIN).expect(404);
   });

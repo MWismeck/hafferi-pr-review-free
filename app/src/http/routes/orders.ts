@@ -4,7 +4,7 @@ import { DeleteOrder } from "../../application/use-cases/delete-order.js";
 import { GetOrder } from "../../application/use-cases/get-order.js";
 import { ListOrders } from "../../application/use-cases/list-orders.js";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
-import { requireRole } from "../middleware/require-role.js";
+import type { AuthenticatedUser } from "../../domain/user.js";
 import { createOrderSchema, orderIdSchema, pageQuerySchema } from "../schemas.js";
 
 export function ordersRouter(orders: OrderRepository): Router {
@@ -35,9 +35,9 @@ export function ordersRouter(orders: OrderRepository): Router {
     res.status(201).location(`/orders/${order.id}`).json(order);
   });
 
-  router.delete("/:id", requireRole("admin"), async (req, res) => {
+  router.delete("/:id", async (req, res) => {
     const { id } = orderIdSchema.parse(req.params);
-    await deleteOrder.execute(id);
+    await deleteOrder.execute(id, res.locals.user as AuthenticatedUser);
     res.status(204).end();
   });
 

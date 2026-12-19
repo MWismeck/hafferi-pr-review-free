@@ -24,8 +24,18 @@ describe("order use cases", () => {
     expect(page.items).toEqual([]);
   });
 
+  it("lets an admin delete orders in any status", async () => {
+    orders.setStatus(2, "paid");
+    orders.setStatus(3, "cancelled");
+    const deleteOrder = new DeleteOrder(orders);
+    for (const id of [1, 2, 3]) await deleteOrder.execute(id, { role: "admin" });
+    expect(await orders.findById(2)).toBeNull();
+  });
+
   it("fails to get or delete a missing order", async () => {
     await expect(new GetOrder(orders).execute(99)).rejects.toBeInstanceOf(NotFoundError);
-    await expect(new DeleteOrder(orders).execute(99)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(new DeleteOrder(orders).execute(99, { role: "admin" })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 });
