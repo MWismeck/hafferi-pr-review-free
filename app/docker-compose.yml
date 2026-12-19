@@ -17,6 +17,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://orders:${POSTGRES_PASSWORD}@db:5432/orders
+      DATABASE_READ_URL: postgres://orders:${POSTGRES_PASSWORD}@db:5432/orders
       AUTH_TOKENS: ${AUTH_TOKENS:?set AUTH_TOKENS}
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"

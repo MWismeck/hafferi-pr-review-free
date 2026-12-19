@@ -11,7 +11,8 @@ if (!databaseUrl) throw new Error("DATABASE_URL is required for integration test
 
 describe("PostgresOrderRepository", () => {
   const pool = createPool(databaseUrl);
-  const repository = new PostgresOrderRepository(pool);
+  const reader = createPool(databaseUrl, { statementTimeoutMs: 5000 });
+  const repository = new PostgresOrderRepository(pool, reader);
 
   beforeAll(async () => {
     await runMigrations(pool, MIGRATIONS_DIR);
@@ -23,7 +24,7 @@ describe("PostgresOrderRepository", () => {
   });
 
   afterAll(async () => {
-    await pool.end();
+    await Promise.all([pool.end(), reader.end()]);
   });
 
   it("creates and finds an order", async () => {

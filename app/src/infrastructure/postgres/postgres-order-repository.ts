@@ -23,21 +23,24 @@ function toOrder(row: OrderRow): Order {
 }
 
 export class PostgresOrderRepository implements OrderRepository {
-  constructor(private readonly pool: pg.Pool) {}
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly reader: pg.Pool = pool,
+  ) {}
 
   async list(offset: number, limit: number): Promise<{ items: Order[]; total: number }> {
     const [rows, count] = await Promise.all([
-      this.pool.query<OrderRow>(
+      this.reader.query<OrderRow>(
         `SELECT ${COLUMNS} FROM orders ORDER BY id LIMIT $1 OFFSET $2`,
         [limit, offset],
       ),
-      this.pool.query<{ total: string }>("SELECT count(*) AS total FROM orders"),
+      this.reader.query<{ total: string }>("SELECT count(*) AS total FROM orders"),
     ]);
     return { items: rows.rows.map(toOrder), total: Number(count.rows[0]?.total ?? 0) };
   }
 
   async findById(id: number): Promise<Order | null> {
-    const result = await this.pool.query<OrderRow>(
+    const result = await this.reader.query<OrderRow>(
       `SELECT ${COLUMNS} FROM orders WHERE id = $1`,
       [id],
     );
