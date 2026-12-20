@@ -24,3 +24,11 @@ variable "admin_cidr" {
 variable "access_logs_bucket" {
   type = string
 }
+
+variable "public_subnet_id" {
+  type = string
+}
+
+variable "bastion_key_name" {
+  type = string
+}
