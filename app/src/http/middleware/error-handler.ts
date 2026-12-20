@@ -14,8 +14,10 @@ function statusOf(error: unknown): number {
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   const status = statusOf(error);
   if (status === 500) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+    const requestId = res.locals.requestId as string | undefined;
+    console.error(JSON.stringify({ type: "error", requestId, message: String(error) }));
+    if (error instanceof Error && error.stack) console.error(error.stack);
+    res.status(500).json({ error: "Internal server error", requestId });
     return;
   }
   if (error instanceof ZodError) {
