@@ -69,7 +69,13 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: exports
+              mountPath: /app/storage/files
       volumes:
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi
+        - name: exports
+          hostPath:
+            path: /var/lib/orders/exports
+            type: DirectoryOrCreate
