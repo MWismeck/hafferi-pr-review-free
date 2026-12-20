@@ -70,6 +70,27 @@ describe("orders routes", () => {
     await request(ctx.app).get("/orders/3").set(USER).expect(200);
   });
 
+  it("lets an admin mark a pending order as paid", async () => {
+    const res = await request(ctx.app)
+      .patch("/orders/5/status")
+      .set(ADMIN)
+      .send({ status: "paid" })
+      .expect(200);
+    expect(res.body).toMatchObject({ id: 5, status: "paid" });
+  });
+
+  it("rejects transitions out of a final status", async () => {
+    await request(ctx.app).patch("/orders/5/status").set(ADMIN).send({ status: "cancelled" }).expect(200);
+    await request(ctx.app).patch("/orders/5/status").set(ADMIN).send({ status: "paid" }).expect(409);
+    await request(ctx.app).patch("/orders/5/status").set(ADMIN).send({ status: "pending" }).expect(409);
+  });
+
+  it("validates status updates", async () => {
+    await request(ctx.app).patch("/orders/5/status").set(USER).send({ status: "paid" }).expect(403);
+    await request(ctx.app).patch("/orders/5/status").set(ADMIN).send({ status: "shipped" }).expect(400);
+    await request(ctx.app).patch("/orders/999/status").set(ADMIN).send({ status: "paid" }).expect(404);
+  });
+
   it("returns 404 when deleting a missing order", async () => {
     await request(ctx.app).delete("/orders/999").set(ADMIN).expect(404);
   });

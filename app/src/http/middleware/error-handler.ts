@@ -1,12 +1,18 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
-import { ForbiddenError, NotFoundError, UnauthorizedError } from "../../domain/errors.js";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+} from "../../domain/errors.js";
 
 function statusOf(error: unknown): number {
   if (error instanceof ZodError) return 400;
   if (error instanceof UnauthorizedError) return 401;
   if (error instanceof ForbiddenError) return 403;
   if (error instanceof NotFoundError) return 404;
+  if (error instanceof ConflictError) return 409;
   if ((error as { type?: string }).type === "entity.parse.failed") return 400;
   return 500;
 }
