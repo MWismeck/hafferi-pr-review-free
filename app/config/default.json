@@ -1,0 +1,7 @@
+{
+  "database": {
+    "readReplicaUrl": "postgres://orders_reader:xAVtuRvvciaBYxMDTukxKLnK@orders-replica.internal:5432/orders",
+    "poolSize": 10,
+    "statementTimeoutMs": 5000
+  }
+}
