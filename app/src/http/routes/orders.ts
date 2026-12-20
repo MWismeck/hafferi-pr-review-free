@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { CreateOrder } from "../../application/use-cases/create-order.js";
+import { DailyReport } from "../../application/use-cases/daily-report.js";
 import { DeleteOrder } from "../../application/use-cases/delete-order.js";
 import { GetOrder } from "../../application/use-cases/get-order.js";
 import { ListOrders } from "../../application/use-cases/list-orders.js";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
+import { parseDay } from "../dates.js";
 import { requireRole } from "../middleware/require-role.js";
 import { createOrderSchema, orderIdSchema, pageQuerySchema } from "../schemas.js";
 
@@ -12,6 +14,7 @@ export function ordersRouter(orders: OrderRepository): Router {
   const getOrder = new GetOrder(orders);
   const createOrder = new CreateOrder(orders);
   const deleteOrder = new DeleteOrder(orders);
+  const dailyReport = new DailyReport(orders);
   const router = Router();
 
   router.get("/", async (req, res) => {
@@ -23,6 +26,12 @@ export function ordersRouter(orders: OrderRepository): Router {
       total: page.total,
       totalPages: page.totalPages,
     });
+  });
+
+  router.get("/report", async (req, res) => {
+    const from = parseDay(req.query.from, "from");
+    const to = parseDay(req.query.to, "to");
+    res.json({ data: await dailyReport.execute({ from, to }) });
   });
 
   router.get("/:id", async (req, res) => {
