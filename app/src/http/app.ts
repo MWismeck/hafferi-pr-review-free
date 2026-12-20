@@ -3,6 +3,7 @@ import helmet from "helmet";
 import type { Authenticator } from "../application/ports/authenticator.js";
 import type { FileStorage } from "../application/ports/file-storage.js";
 import type { OrderRepository } from "../application/ports/order-repository.js";
+import type { Signer } from "../application/ports/signer.js";
 import { authenticate } from "./middleware/authenticate.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { filesRouter } from "./routes/files.js";
@@ -12,9 +13,10 @@ export interface AppDependencies {
   orders: OrderRepository;
   files: FileStorage;
   authenticator: Authenticator;
+  signer: Signer;
 }
 
-export function buildApp({ orders, files, authenticator }: AppDependencies): Express {
+export function buildApp({ orders, files, authenticator, signer }: AppDependencies): Express {
   const app = express();
   app.disable("x-powered-by");
   app.use(helmet());
@@ -25,7 +27,7 @@ export function buildApp({ orders, files, authenticator }: AppDependencies): Exp
   });
 
   app.use("/orders", authenticate(authenticator), ordersRouter(orders));
-  app.use("/files", authenticate(authenticator), filesRouter(files));
+  app.use("/files", authenticate(authenticator), filesRouter(files, signer));
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });

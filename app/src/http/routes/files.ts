@@ -1,10 +1,11 @@
 import path from "node:path";
 import { Router } from "express";
 import type { FileStorage } from "../../application/ports/file-storage.js";
+import type { Signer } from "../../application/ports/signer.js";
 import { GetFile } from "../../application/use-cases/get-file.js";
 import { fileNameSchema } from "../schemas.js";
 
-export function filesRouter(storage: FileStorage): Router {
+export function filesRouter(storage: FileStorage, signer: Signer): Router {
   const getFile = new GetFile(storage);
   const router = Router();
 
@@ -14,6 +15,9 @@ export function filesRouter(storage: FileStorage): Router {
     res
       .type(path.extname(file.name) || "application/octet-stream")
       .attachment(file.name)
+      .set("X-Signature", signer.sign(file.content))
+      .set("X-Signature-Key-Id", signer.keyId)
+      .set("Access-Control-Expose-Headers", "X-Signature, X-Signature-Key-Id")
       .send(file.content);
   });
 

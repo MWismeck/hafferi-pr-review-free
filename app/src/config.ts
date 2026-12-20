@@ -6,6 +6,8 @@ const configSchema = z.object({
   AUTH_TOKENS: z.string().min(1),
   FILES_DIR: z.string().default("storage/files"),
   MIGRATIONS_DIR: z.string().default("migrations"),
+  SIGNING_KEY_FILE: z.string().default("config/keys/signing-key.pem"),
+  SIGNING_KEY_ID: z.string().min(1).default("orders-2026-12"),
 });
 
 export type Config = z.infer<typeof configSchema>;

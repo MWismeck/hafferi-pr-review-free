@@ -1,6 +1,7 @@
 import { loadConfig } from "./config.js";
 import { buildApp } from "./http/app.js";
 import { StaticTokenAuthenticator } from "./infrastructure/auth/static-token-authenticator.js";
+import { RsaSigner } from "./infrastructure/crypto/rsa-signer.js";
 import { runMigrations } from "./infrastructure/postgres/migrate.js";
 import { createPool } from "./infrastructure/postgres/pool.js";
 import { PostgresOrderRepository } from "./infrastructure/postgres/postgres-order-repository.js";
@@ -14,6 +15,7 @@ const app = buildApp({
   orders: new PostgresOrderRepository(pool),
   files: new LocalFileStorage(config.FILES_DIR),
   authenticator: StaticTokenAuthenticator.fromSpec(config.AUTH_TOKENS),
+  signer: RsaSigner.fromPemFile(config.SIGNING_KEY_ID, config.SIGNING_KEY_FILE),
 });
 
 const server = app.listen(config.PORT, () => {

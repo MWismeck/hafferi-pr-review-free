@@ -1,6 +1,7 @@
+import { verify } from "node:crypto";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { USER, createTestApp } from "../support/test-app.js";
+import { SIGNING_KEYS, USER, createTestApp } from "../support/test-app.js";
 
 describe("files route", () => {
   const { app } = createTestApp();
@@ -13,6 +14,13 @@ describe("files route", () => {
     const res = await request(app).get("/files/report.txt").set(USER).expect(200);
     expect(res.text.trim()).toBe("hello");
     expect(res.headers["content-disposition"]).toContain("report.txt");
+  });
+
+  it("signs the downloaded content", async () => {
+    const res = await request(app).get("/files/report.txt").set(USER).expect(200);
+    expect(res.headers["x-signature-key-id"]).toBe("test-key");
+    const signature = Buffer.from(res.headers["x-signature"] as string, "base64");
+    expect(verify("sha256", Buffer.from(res.text), SIGNING_KEYS.publicKey, signature)).toBe(true);
   });
 
   it("returns 404 for a missing file", async () => {
