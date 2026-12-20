@@ -14,6 +14,6 @@ export const createOrderSchema = z.object({
   amountCents: z.number().int().positive().max(100_000_000),
 });
 
-export const fileNameSchema = z.object({
-  name: z.string().min(1).max(255),
+export const filePathSchema = z.object({
+  path: z.array(z.string().min(1).max(255)).min(1).max(8),
 });
