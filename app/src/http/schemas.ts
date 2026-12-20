@@ -5,6 +5,11 @@ export const pageQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+export const scrollQuerySchema = z.object({
+  after: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
 export const orderIdSchema = z.object({
   id: z.coerce.number().int().positive().max(2_147_483_647),
 });

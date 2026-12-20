@@ -11,6 +11,16 @@ export interface Page<T> {
   totalPages: number;
 }
 
+export interface CursorRequest {
+  after: number;
+  limit: number;
+}
+
+export interface CursorPage<T> {
+  items: T[];
+  nextCursor: number | null;
+}
+
 export function offsetOf({ page, limit }: PageRequest): number {
   return (page - 1) * limit;
 }

@@ -31,6 +31,19 @@ describe("orders routes", () => {
     await request(ctx.app).get("/orders?limit=101").set(USER).expect(400);
   });
 
+  it("scrolls through orders with a cursor", async () => {
+    const first = await request(ctx.app).get("/orders/scroll?limit=10").set(USER).expect(200);
+    expect(first.body.data).toHaveLength(10);
+    expect(first.body.data[0].id).toBe(1);
+    expect(first.body.nextCursor).toBe(11);
+  });
+
+  it("ends the scroll on the last page", async () => {
+    const res = await request(ctx.app).get("/orders/scroll?after=20&limit=10").set(USER).expect(200);
+    expect(res.body.data.map((order: { id: number }) => order.id)).toEqual([21, 22, 23, 24, 25]);
+    expect(res.body.nextCursor).toBeNull();
+  });
+
   it("gets an order by id", async () => {
     const res = await request(ctx.app).get("/orders/7").set(USER).expect(200);
     expect(res.body).toMatchObject({ id: 7, customer: "customer-7", amountCents: 700 });

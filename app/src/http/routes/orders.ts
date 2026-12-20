@@ -3,12 +3,14 @@ import { CreateOrder } from "../../application/use-cases/create-order.js";
 import { DeleteOrder } from "../../application/use-cases/delete-order.js";
 import { GetOrder } from "../../application/use-cases/get-order.js";
 import { ListOrders } from "../../application/use-cases/list-orders.js";
+import { ScrollOrders } from "../../application/use-cases/scroll-orders.js";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
 import { requireRole } from "../middleware/require-role.js";
-import { createOrderSchema, orderIdSchema, pageQuerySchema } from "../schemas.js";
+import { createOrderSchema, orderIdSchema, pageQuerySchema, scrollQuerySchema } from "../schemas.js";
 
 export function ordersRouter(orders: OrderRepository): Router {
   const listOrders = new ListOrders(orders);
+  const scrollOrders = new ScrollOrders(orders);
   const getOrder = new GetOrder(orders);
   const createOrder = new CreateOrder(orders);
   const deleteOrder = new DeleteOrder(orders);
@@ -23,6 +25,11 @@ export function ordersRouter(orders: OrderRepository): Router {
       total: page.total,
       totalPages: page.totalPages,
     });
+  });
+
+  router.get("/scroll", async (req, res) => {
+    const page = await scrollOrders.execute(scrollQuerySchema.parse(req.query));
+    res.json({ data: page.items, nextCursor: page.nextCursor });
   });
 
   router.get("/:id", async (req, res) => {

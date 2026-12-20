@@ -36,6 +36,14 @@ export class PostgresOrderRepository implements OrderRepository {
     return { items: rows.rows.map(toOrder), total: Number(count.rows[0]?.total ?? 0) };
   }
 
+  async listAfter(after: number, limit: number): Promise<Order[]> {
+    const result = await this.pool.query<OrderRow>(
+      `SELECT ${COLUMNS} FROM orders WHERE id > $1 ORDER BY id LIMIT $2`,
+      [after, limit],
+    );
+    return result.rows.map(toOrder);
+  }
+
   async findById(id: number): Promise<Order | null> {
     const result = await this.pool.query<OrderRow>(
       `SELECT ${COLUMNS} FROM orders WHERE id = $1`,
