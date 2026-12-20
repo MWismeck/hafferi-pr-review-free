@@ -31,6 +31,19 @@ describe("orders routes", () => {
     await request(ctx.app).get("/orders?limit=101").set(USER).expect(400);
   });
 
+  it("searches orders by customer", async () => {
+    await ctx.orders.create({ customer: "Maria Souza", amountCents: 990 });
+    const res = await request(ctx.app).get("/orders?customer=souza").set(USER).expect(200);
+    expect(res.body).toMatchObject({ total: 1, totalPages: 1 });
+    expect(res.body.data[0].customer).toBe("Maria Souza");
+  });
+
+  it("filters orders by status", async () => {
+    const res = await request(ctx.app).get("/orders?status=paid").set(USER).expect(200);
+    expect(res.body).toMatchObject({ data: [], total: 0 });
+    await request(ctx.app).get("/orders?status=shipped").set(USER).expect(400);
+  });
+
   it("gets an order by id", async () => {
     const res = await request(ctx.app).get("/orders/7").set(USER).expect(200);
     expect(res.body).toMatchObject({ id: 7, customer: "customer-7", amountCents: 700 });

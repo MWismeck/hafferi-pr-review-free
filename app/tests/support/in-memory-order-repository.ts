@@ -1,12 +1,20 @@
 import type { OrderRepository } from "../../src/application/ports/order-repository.js";
-import type { NewOrder, Order } from "../../src/domain/order.js";
+import type { NewOrder, Order, OrderFilter } from "../../src/domain/order.js";
 
 export class InMemoryOrderRepository implements OrderRepository {
   private readonly orders = new Map<number, Order>();
   private nextId = 1;
 
-  async list(offset: number, limit: number): Promise<{ items: Order[]; total: number }> {
-    const all = [...this.orders.values()].sort((a, b) => a.id - b.id);
+  async list(
+    offset: number,
+    limit: number,
+    filter: OrderFilter = {},
+  ): Promise<{ items: Order[]; total: number }> {
+    const customer = filter.customer?.toLowerCase();
+    const all = [...this.orders.values()]
+      .filter((order) => !filter.status || order.status === filter.status)
+      .filter((order) => !customer || order.customer.toLowerCase().includes(customer))
+      .sort((a, b) => a.id - b.id);
     return { items: all.slice(offset, offset + limit), total: all.length };
   }
 

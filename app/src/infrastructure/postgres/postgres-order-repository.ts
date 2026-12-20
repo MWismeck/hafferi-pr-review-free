@@ -1,6 +1,6 @@
 import type pg from "pg";
 import type { OrderRepository } from "../../application/ports/order-repository.js";
-import type { NewOrder, Order, OrderStatus } from "../../domain/order.js";
+import type { NewOrder, Order, OrderFilter, OrderStatus } from "../../domain/order.js";
 
 interface OrderRow {
   id: number;
@@ -22,16 +22,38 @@ function toOrder(row: OrderRow): Order {
   };
 }
 
+function whereClause(filter: OrderFilter): { sql: string; params: unknown[] } {
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+  if (filter.status) {
+    params.push(filter.status);
+    conditions.push(`status = $${params.length}`);
+  }
+  if (filter.customer) {
+    conditions.push(`customer ILIKE '%${filter.customer}%'`);
+  }
+  return { sql: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "", params };
+}
+
 export class PostgresOrderRepository implements OrderRepository {
   constructor(private readonly pool: pg.Pool) {}
 
-  async list(offset: number, limit: number): Promise<{ items: Order[]; total: number }> {
+  async list(
+    offset: number,
+    limit: number,
+    filter: OrderFilter = {},
+  ): Promise<{ items: Order[]; total: number }> {
+    const where = whereClause(filter);
+    const next = where.params.length;
     const [rows, count] = await Promise.all([
       this.pool.query<OrderRow>(
-        `SELECT ${COLUMNS} FROM orders ORDER BY id LIMIT $1 OFFSET $2`,
-        [limit, offset],
+        `SELECT ${COLUMNS} FROM orders ${where.sql} ORDER BY id LIMIT $${next + 1} OFFSET $${next + 2}`,
+        [...where.params, limit, offset],
       ),
-      this.pool.query<{ total: string }>("SELECT count(*) AS total FROM orders"),
+      this.pool.query<{ total: string }>(
+        `SELECT count(*) AS total FROM orders ${where.sql}`,
+        where.params,
+      ),
     ]);
     return { items: rows.rows.map(toOrder), total: Number(count.rows[0]?.total ?? 0) };
   }
